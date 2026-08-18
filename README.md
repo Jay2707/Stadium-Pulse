@@ -7,7 +7,7 @@ It gives **fans**, **volunteers**, and **organizers** a shared AI copilot across
 challenge asks for: navigation, crowd management, accessibility, transportation, sustainability, and
 multilingual / operational intelligence — all wrapped in a single command-center style web app.
 
-Live demo: *(add your Vercel URL here after deploying)*
+Live demo: https://stadium-pulse-8.vercel.app/
 
 ---
 
