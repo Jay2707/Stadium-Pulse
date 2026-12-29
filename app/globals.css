@@ -3,70 +3,285 @@
 @tailwind utilities;
 
 :root {
-  --font-display: 'Archivo Black', 'Arial Black', sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --bg: #0b0b0b;
+  --fg: #f4f4f4;
+  --muted: #a6a6a6;
+  --line: #333;
+  --raised: #171717;
+
+  /* Fluid type scale: ratio 1.2 on phones, 1.5 on wide screens */
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.13vw, 1.0625rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
+  --step-2: clamp(1.45rem, 1.2rem + 1.1vw, 2.25rem);
+  --step-3: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  --step-4: clamp(2.75rem, 1.5rem + 5.2vw, 6.25rem);
+  --step-5: clamp(3.25rem, 1.6rem + 7.2vw, 9.5rem);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nav: 3.75rem;
+  --ticker: 2.25rem;
 }
 
-html, body {
-  background-color: #0F1B2D;
-  color: #F5F7EA;
-  font-family: var(--font-body);
-  scroll-behavior: smooth;
+.paper {
+  --bg: #f0f0f0;
+  --fg: #0b0b0b;
+  --muted: #555;
+  --line: #c2c2c2;
+  --raised: #e2e2e2;
 }
 
-/* Scoreboard-style live numerals — the app's signature element */
-.led-number {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  color: #FFB627;
-  text-shadow: 0 0 8px rgba(255, 182, 39, 0.55), 0 0 18px rgba(255, 182, 39, 0.25);
+html {
+  background: #0b0b0b;
+  scroll-padding-top: var(--nav);
 }
 
-.led-number.green {
-  color: #2F9E5C;
-  text-shadow: 0 0 8px rgba(47, 158, 92, 0.55), 0 0 18px rgba(47, 158, 92, 0.25);
+body {
+  overflow-x: clip;
 }
 
-.led-number.red {
-  color: #E4483A;
-  text-shadow: 0 0 8px rgba(228, 72, 58, 0.55), 0 0 18px rgba(228, 72, 58, 0.25);
+body,
+.paper {
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
-/* Ticker */
-@keyframes ticker-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.ticker-track {
-  animation: ticker-scroll 32s linear infinite;
+::selection {
+  background: var(--fg);
+  color: var(--bg);
 }
 
-/* Focus visibility for accessibility */
 :focus-visible {
-  outline: 2px solid #FFB627;
-  outline-offset: 2px;
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
 }
 
-/* Reduced motion respect */
+/* Width is the voice of the type: narrow for signs and figures, wide on emphasis. */
+.sign {
+  font-weight: 750;
+  font-stretch: 70%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.figure {
+  font-weight: 800;
+  font-stretch: 62%;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.stretch-on-hover {
+  transition: font-stretch 0.5s var(--ease);
+}
+:is(a, button, summary):is(:hover, :focus-visible) .stretch-on-hover,
+.stretch-on-hover[data-on="true"] {
+  font-stretch: 105%;
+}
+
+.gutter {
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+.press {
+  transition: transform 0.2s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+/* Links: rule draws in from the left */
+.rule-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease), color 0.2s;
+}
+.rule-link:hover,
+.rule-link[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* Departure-board rows: the inverse colour floods up from the baseline */
+.board-row {
+  background: linear-gradient(var(--fg), var(--fg)) 0 100% / 100% 0 no-repeat;
+  transition: background-size 0.45s var(--ease), color 0.2s 0.05s, padding 0.45s var(--ease);
+}
+.board-row:is(:focus-visible, [data-on="true"]) {
+  background-size: 100% 100%;
+  color: var(--bg);
+}
+.board-row .quiet {
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.board-row:is(:focus-visible, [data-on="true"]) .quiet {
+  color: inherit;
+}
+@media (hover: hover) {
+  .board-row:hover {
+    background-size: 100% 100%;
+    color: var(--bg);
+  }
+  .board-row:hover .quiet {
+    color: inherit;
+  }
+}
+
+.ticker-track {
+  animation: ticker 48s linear infinite;
+}
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+
+/* 3D stadium */
+.stadium canvas {
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.stadium[data-ready] canvas {
+  opacity: 1;
+}
+.gate-label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 0.2em 0.5em;
+  background: #0b0b0b;
+  color: #f4f4f4;
+  font-size: var(--step--1);
+  font-stretch: 80%;
+  white-space: nowrap;
+  opacity: var(--labels, 0);
+  visibility: hidden;
+  transition: background-color 0.3s, color 0.3s;
+}
+.stadium[data-ready] .gate-label {
+  visibility: visible;
+}
+.gate-label.is-selected {
+  background: #f4f4f4;
+  color: #0b0b0b;
+  z-index: 1;
+}
+
+/* Chat */
+.message {
+  animation: message 0.45s var(--ease) backwards;
+}
+@keyframes message {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.thinking i {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.9em;
+  margin-right: 0.2em;
+  background: currentColor;
+  animation: seat 1s infinite alternate;
+}
+.thinking i:nth-child(2) { animation-delay: 0.2s; }
+.thinking i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes seat {
+  from { opacity: 0.15; }
+}
+
+/* Accordion height, where the browser can animate it */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.45s var(--ease), content-visibility 0.45s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Menu */
+dialog::backdrop {
+  background: transparent;
+}
+dialog[open] {
+  animation: menu 0.5s var(--ease);
+}
+@keyframes menu {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+
+/* Route change: the title wipes in, opening out to its set width, while the page lifts in */
+.route {
+  animation: route 0.6s var(--ease);
+}
+.route h1 {
+  animation: title 1s var(--ease);
+}
+@keyframes route {
+  from { opacity: 0; }
+}
+@keyframes title {
+  from { font-stretch: 62%; clip-path: inset(-20% 100% -20% 0); }
+  to { clip-path: inset(-20% 0 -20% 0); }
+}
+
+/* Scroll-driven motion. Browsers without it simply get the finished state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      animation: grow linear both;
+      animation-timeline: scroll(root);
+    }
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .fill {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    .widen {
+      animation: widen linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(3.5rem); }
+}
+/* Parallax: each layer sets its own --drift distance */
+@keyframes drift {
+  from { transform: translateX(var(--drift)); }
+  to { transform: translateX(calc(var(--drift) * -1)); }
+}
+@keyframes widen {
+  from { font-stretch: 62%; }
+  to { font-stretch: 100%; }
+}
+.fill,
+.scroll-progress {
+  transform-origin: 0 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
+  *,
+  ::before,
+  ::after,
+  ::details-content {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
-  * {
-    scroll-behavior: auto !important;
-  }
-}
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #0F1B2D;
-}
-::-webkit-scrollbar-thumb {
-  background: #2C3E58;
-  border-radius: 4px;
 }

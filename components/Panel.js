@@ -2,17 +2,11 @@ import { memo } from "react";
 
 function Panel({ eyebrow, title, children, className = "" }) {
   return (
-    <section className={`bg-steel/60 border border-steelLine rounded-xl p-5 md:p-6 ${className}`}>
+    <section className={`border-t-2 border-fg pt-4 ${className}`}>
       {(eyebrow || title) && (
-        <div className="mb-4">
-          {eyebrow && (
-            <span className="text-[11px] font-mono uppercase tracking-widest text-amber">
-              {eyebrow}
-            </span>
-          )}
-          {title && (
-            <h2 className="font-display text-lg md:text-xl text-floodlight mt-1">{title}</h2>
-          )}
+        <div className="mb-6 flex items-baseline justify-between gap-4">
+          {title && <h2 className="sign text-xl">{title}</h2>}
+          {eyebrow && <span className="shrink-0 text-sm text-muted">{eyebrow}</span>}
         </div>
       )}
       {children}
