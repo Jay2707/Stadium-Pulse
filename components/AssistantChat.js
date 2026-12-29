@@ -68,7 +68,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
           <div
             key={i}
             className={`message w-fit max-w-[88%] whitespace-pre-line break-words ${
-              m.role === "user" ? "ml-auto bg-fg px-4 py-2.5 font-medium text-bg" : "text-lg"
+              m.role === "user" ? "ml-auto bg-accent px-4 py-2.5 font-medium text-bg" : "text-lg"
             }`}
           >
             <span className="sr-only">{m.role === "user" ? "You said: " : "Assistant said: "}</span>
@@ -91,7 +91,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
               type="button"
               onClick={() => send(q)}
               aria-label={`Ask: ${q}`}
-              className="press min-h-11 border border-line px-3.5 py-2 text-left text-sm hover:border-fg hover:bg-fg hover:text-bg"
+              className="press min-h-11 border border-line px-3.5 py-2 text-left text-sm hover:border-accent hover:bg-accent hover:text-bg"
             >
               {q}
             </button>
@@ -122,7 +122,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
           type="submit"
           disabled={loading}
           aria-label="Send message"
-          className="press group flex min-h-11 items-center gap-2 px-4 font-semibold hover:bg-fg hover:text-bg disabled:opacity-50"
+          className="press group flex min-h-11 items-center gap-2 px-4 font-semibold hover:bg-accent hover:text-bg disabled:opacity-50"
         >
           Send
           <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2">

@@ -16,7 +16,7 @@ const items = [
 
 export default function TickerBar() {
   return (
-    <div className="paper flex h-[var(--ticker)] items-center overflow-hidden" aria-hidden="true">
+    <div className="paper !bg-accent flex !text-bg h-[var(--ticker)] items-center overflow-hidden" aria-hidden="true">
       <div className="ticker-track flex whitespace-nowrap">
         {[...items, ...items].map((t, i) => (
           <span key={i} className="px-7 text-sm font-medium">

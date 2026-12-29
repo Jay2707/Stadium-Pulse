@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Stadium from "@/components/Stadium";
 import StatCard from "@/components/StatCard";
-import { gates, shuttleLines, sustainabilityStats, opsProtocols } from "@/lib/mockData";
+import { gates, loadStatus, shuttleLines, sustainabilityStats, opsProtocols } from "@/lib/mockData";
 
 const avgLoad = Math.round(gates.reduce((a, g) => a + g.capacity, 0) / gates.length);
 const busiest = gates.reduce((a, g) => (g.capacity > a.capacity ? g : a));
@@ -19,6 +19,7 @@ const modules = [
     title: "Crowd Management",
     desc: "Live gate density feeds a GenAI advisor that recommends reroutes before bottlenecks form.",
     now: `Gate ${busiest.id} at ${busiest.capacity}%`,
+    status: loadStatus(busiest.capacity),
   },
   {
     href: "/accessibility",
@@ -52,11 +53,11 @@ const steps = [
   "If no API key is configured, every module degrades gracefully to a realistic offline response, so the demo never breaks.",
 ];
 
-// One full-height stop on the camera tour. The solid plate keeps text readable over the 3D scene.
+// One full-height stop on the camera tour. The dark glass keeps text readable over the 3D scene.
 function Chapter({ side, children }) {
   return (
     <div className={`gutter flex h-svh items-end pb-10 md:items-center md:pb-0 ${side === "right" ? "md:justify-end" : ""}`}>
-      <div className="w-full bg-bg p-6 md:w-[24rem] md:p-8">{children}</div>
+      <div className="glass w-full p-6 md:w-[24rem] md:p-8">{children}</div>
     </div>
   );
 }
@@ -97,12 +98,12 @@ export default function Overview() {
         <ul className="border-b border-line">
           {modules.map((m) => (
             <li key={m.href} className="border-t border-line">
-              <Link href={m.href} className="board-row gutter grid items-baseline gap-x-8 gap-y-2 py-7 md:grid-cols-12 md:py-9">
+              <Link href={m.href} data-status={m.status || "Normal"} className="board-row gutter grid items-baseline gap-x-8 gap-y-2 py-7 md:grid-cols-12 md:py-9">
                 <h3 className="sign text-2xl md:col-span-6">
                   <span className="stretch-on-hover">{m.title}</span>
                 </h3>
                 <p className="quiet max-w-[42ch] md:col-span-4">{m.desc}</p>
-                <span className="font-semibold md:col-span-2 md:text-right">{m.now}</span>
+                <span className="status font-semibold md:col-span-2 md:text-right">{m.now}</span>
               </Link>
             </li>
           ))}

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { gates } from "@/lib/mockData";
+import { gates, loadStatus } from "@/lib/mockData";
 
 /**
  * Canvas host for the 3D stadium. Decorative to assistive tech: every figure it
@@ -79,6 +79,7 @@ export default function Stadium({ variant = "tour", selected = null, className =
         <span
           key={g.id}
           data-gate={g.id}
+          data-status={loadStatus(g.capacity)}
           className={`gate-label ${selected === g.id ? "is-selected" : ""}`}
           style={plan ? { opacity: 1 } : undefined}
         >

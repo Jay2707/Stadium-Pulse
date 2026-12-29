@@ -34,9 +34,8 @@ function Nav() {
       </Link>
     ));
 
-  // Not fully opaque on purpose: Chromium mis-crops a WebGL canvas scrolling under an opaque sticky bar.
   return (
-    <header className="gutter sticky top-0 z-30 flex h-[var(--nav)] items-center justify-between border-b border-line bg-[color-mix(in_srgb,var(--bg)_99.6%,transparent)]">
+    <header className="gutter sticky top-0 z-30 flex h-[var(--nav)] items-center justify-between glass glass-flush">
       <Link href="/" className="sign text-lg" aria-label="StadiumPulse home">
         <span className="stretch-on-hover">StadiumPulse</span>
       </Link>
@@ -56,7 +55,7 @@ function Nav() {
       <dialog
         ref={menu}
         aria-label="Menu"
-        className="paper gutter m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto pb-8"
+        className="glass glass-flush gutter m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto pb-8"
       >
         <div className="flex h-[var(--nav)] items-center justify-end">
           <button type="button" onClick={() => menu.current.close()} className="press -mr-3 min-h-11 px-3 font-medium">

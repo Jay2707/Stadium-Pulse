@@ -2,7 +2,7 @@
 module.exports = {
   content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}"],
   theme: {
-    // Greyscale only, driven by the tokens in globals.css so `.paper` can flip a section.
+    // Tinted neutrals plus three status colours, driven by the tokens in globals.css so `.paper` can flip a section.
     colors: {
       transparent: "transparent",
       current: "currentColor",
@@ -10,7 +10,8 @@ module.exports = {
       fg: "var(--fg)",
       muted: "var(--muted)",
       line: "var(--line)",
-      raised: "var(--raised)",
+      accent: "var(--accent)",
+      normal: "var(--normal)",
     },
     fontSize: {
       sm: ["var(--step--1)", "1.45"],

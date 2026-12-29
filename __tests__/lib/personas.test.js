@@ -1,0 +1,27 @@
+import { FALLBACKS, VALID_MODES, buildPrompt } from "@/lib/personas";
+import { accessibilityServices, gates, opsProtocols, shuttleLines, sustainabilityStats } from "@/lib/mockData";
+
+const prompt = (mode) => buildPrompt(mode, [{ role: "user", text: "Where is Gate C4?" }]);
+
+test.each([
+  ["navigate", gates.map((g) => `Gate ${g.id}: ${g.zone}`)],
+  ["crowd", gates.map((g) => `${g.capacity}% full`)],
+  ["accessibility", accessibilityServices.map((s) => s.detail)],
+  ["transport", shuttleLines.map((s) => `${s.line}: arrives in ${s.eta} min`)],
+  ["sustainability", Object.values(sustainabilityStats).map(String)],
+  ["ops", opsProtocols.flatMap((p) => p.steps)],
+])("%s prompt carries the figures its page shows", (mode, facts) => {
+  facts.forEach((f) => expect(prompt(mode)).toContain(f));
+});
+
+test("every mode forbids inventing stadium details and keeps the question last", () => {
+  VALID_MODES.forEach((mode) => {
+    expect(prompt(mode)).toMatch(/never guess/);
+    expect(prompt(mode)).toMatch(/Where is Gate C4\?\n\nAssistant:$/);
+  });
+});
+
+test("offline answers only name gates that exist", () => {
+  const known = [...gates.map((g) => g.id), "C1"]; // C1: step-free entrance, not density-monitored
+  Object.values(FALLBACKS).forEach((text) => (text.match(/\b[A-D]\d\b/g) || []).forEach((id) => expect(known).toContain(id)));
+});
