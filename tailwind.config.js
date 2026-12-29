@@ -1,34 +1,29 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./app/**/*.{js,jsx}",
-    "./components/**/*.{js,jsx}",
-  ],
+  content: ["./app/**/*.{js,jsx}", "./components/**/*.{js,jsx}"],
   theme: {
+    // Greyscale only, driven by the tokens in globals.css so `.paper` can flip a section.
+    colors: {
+      transparent: "transparent",
+      current: "currentColor",
+      bg: "var(--bg)",
+      fg: "var(--fg)",
+      muted: "var(--muted)",
+      line: "var(--line)",
+      raised: "var(--raised)",
+    },
+    fontSize: {
+      sm: ["var(--step--1)", "1.45"],
+      base: ["var(--step-0)", "1.55"],
+      lg: ["var(--step-1)", "1.4"],
+      xl: ["var(--step-2)", "1.15"],
+      "2xl": ["var(--step-3)", "1"],
+      "3xl": ["var(--step-4)", "0.92"],
+      "4xl": ["var(--step-5)", "0.84"],
+    },
     extend: {
-      colors: {
-        pitch: "#0F1B2D",      // night pitch — main background
-        steel: "#1B2A40",      // card / surface
-        steelLine: "#2C3E58",  // borders / dividers
-        floodlight: "#F5F7EA", // warm off-white text
-        turf: "#2F9E5C",       // pitch green — positive status
-        amber: "#FFB627",      // scoreboard amber — primary accent
-        alert: "#E4483A",      // alert red — warnings
-        mist: "#A8B8CE",       // muted secondary text (WCAG AA compliant on pitch bg)
-      },
-      fontFamily: {
-        display: ["var(--font-display)", "sans-serif"],
-        body: ["var(--font-body)", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
-      },
-      boxShadow: {
-        glow: "0 0 24px rgba(255,182,39,0.25)",
-        glowGreen: "0 0 24px rgba(47,158,92,0.25)",
-        glowRed: "0 0 24px rgba(228,72,58,0.25)",
-      },
-      backgroundImage: {
-        floodgrid: "radial-gradient(circle at 50% -10%, rgba(255,182,39,0.08), transparent 60%)",
-      },
+      fontFamily: { sans: ["var(--font-archivo)", "system-ui", "sans-serif"] },
+      transitionTimingFunction: { DEFAULT: "cubic-bezier(.2,.8,.2,1)" },
     },
   },
   plugins: [],

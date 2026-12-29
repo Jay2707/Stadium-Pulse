@@ -1,16 +1,20 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 
+// Models answer with **bold** now and then; everything else is shown as plain text.
+const withBold = (text) => text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+
 export default function AssistantChat({ mode, placeholder, starter, quickPrompts = [] }) {
   const [messages, setMessages] = useState([
     { role: "assistant", text: starter },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const endRef = useRef(null);
+  const logRef = useRef(null);
 
+  // Scroll the conversation only; scrollIntoView would drag the whole page along.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [messages, loading]);
 
   const send = useCallback(
@@ -41,7 +45,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
       } catch {
         setMessages((cur) => [
           ...cur,
-          { role: "assistant", text: "Connection issue reaching the assistant. Check your GEMINI_API_KEY setup." },
+          { role: "assistant", text: "The connection dropped before the assistant could answer. Please send that again." },
         ]);
       } finally {
         setLoading(false);
@@ -51,42 +55,43 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
   );
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col">
       <div
-        className="flex-1 overflow-y-auto space-y-3 pr-1 mb-3 max-h-[420px]"
+        ref={logRef}
+        className="mb-5 max-h-[min(30rem,60svh)] space-y-4 overflow-y-auto overscroll-contain"
         role="log"
         aria-live="polite"
         aria-label="Conversation with AI assistant"
+        tabIndex={0}
       >
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed ${
-              m.role === "user"
-                ? "ml-auto bg-amber text-pitch font-medium"
-                : "bg-pitch border border-steelLine text-floodlight"
+            className={`message w-fit max-w-[88%] whitespace-pre-line break-words ${
+              m.role === "user" ? "ml-auto bg-fg px-4 py-2.5 font-medium text-bg" : "text-lg"
             }`}
           >
             <span className="sr-only">{m.role === "user" ? "You said: " : "Assistant said: "}</span>
-            {m.text}
+            {withBold(m.text)}
           </div>
         ))}
         {loading && (
-          <div className="bg-pitch border border-steelLine text-mist rounded-lg px-3.5 py-2.5 text-sm w-fit" aria-live="polite">
-            <span className="animate-pulse">Thinking…</span>
+          <div className="thinking message flex items-center text-muted">
+            <i /><i /><i />
+            <span className="ml-2">Thinking…</span>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {quickPrompts.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Suggested questions">
+        <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Suggested questions">
           {quickPrompts.map((q) => (
             <button
               key={q}
+              type="button"
               onClick={() => send(q)}
               aria-label={`Ask: ${q}`}
-              className="text-xs font-mono px-2.5 py-1.5 rounded-full border border-steelLine text-mist hover:text-floodlight hover:border-amber transition-colors"
+              className="press min-h-11 border border-line px-3.5 py-2 text-left text-sm hover:border-fg hover:bg-fg hover:text-bg"
             >
               {q}
             </button>
@@ -99,7 +104,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
           e.preventDefault();
           send();
         }}
-        className="flex gap-2"
+        className="flex border-b-2 border-muted transition-colors focus-within:border-fg"
       >
         <label htmlFor="assistant-chat-input" className="sr-only">
           Type your message to the assistant
@@ -110,15 +115,19 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
           onChange={(e) => setInput(e.target.value)}
           placeholder={placeholder}
           maxLength={500}
-          className="flex-1 bg-pitch border border-steelLine rounded-md px-3.5 py-2.5 text-sm text-floodlight placeholder:text-mist/60 focus:border-amber outline-none"
+          autoComplete="off"
+          className="min-w-0 flex-1 bg-transparent py-3.5 text-base outline-none placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={loading}
           aria-label="Send message"
-          className="bg-amber text-pitch font-semibold text-sm px-4 py-2.5 rounded-md hover:brightness-110 disabled:opacity-50 transition"
+          className="press group flex min-h-11 items-center gap-2 px-4 font-semibold hover:bg-fg hover:text-bg disabled:opacity-50"
         >
           Send
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M1 8h13M9 3l5 5-5 5" />
+          </svg>
         </button>
       </form>
     </div>
