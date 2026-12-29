@@ -41,15 +41,24 @@ even before you've added your key.
 ## Tech stack
 
 - **Next.js 14** (App Router) — React framework, deployed serverlessly
-- **Tailwind CSS** — utility-first styling, custom "stadium scoreboard" design system (see `tailwind.config.js`)
-- **Google Gemini API** (`gemini-2.0-flash`) via `@google/generative-ai` — the GenAI layer
+- **Tailwind CSS** — utility-first styling, greyscale design tokens (see `tailwind.config.js` and `app/globals.css`)
+- **Three.js** — procedural 3D stadium, loaded only on the pages that show it
+- **Google Gemini API** (`gemini-2.0-flash`) via `@google/generative-ai` — the GenAI layer, with **Groq** as automatic backup
 - No database needed — live-style data is simulated in `lib/mockData.js` (swap for real feeds later)
 
 ### Design system
-The UI's signature idea is a **stadium scoreboard aesthetic**: a "night pitch" navy background, a
-scoreboard-amber accent, and glowing monospace "LED number" styling (`.led-number` in `globals.css`)
-for every live stat — density %, ETAs, waste-diversion numbers — echoing an actual stadium scoreboard.
-A looping ticker bar at the top mimics a live ops feed.
+Strictly greyscale, and built around one idea: **the stadium is the chart**.
+
+- **3D stadium** (`lib/stadium.js`): generated in code with Three.js, no model file. Every seat belongs to its
+  nearest gate and is lit at that gate's load, beacon height is gate load, and shuttles start from their ETA.
+  On the Overview page, scrolling flies the camera through it; on Crowd Management you select a gate to find it.
+- **HDRI lighting**: `public/night.hdr` is [Moonless Golf](https://polyhaven.com/a/moonless_golf) from Poly Haven
+  (CC0), downsampled and converted to greyscale.
+- **Type**: Archivo variable, one family. Letter *width* does the work that colour usually does, so the busier the
+  gate, the tighter its name is squeezed. Fluid type scale in `app/globals.css`.
+- **Motion**: native CSS scroll-driven animations, with no animation library. Browsers without support show the
+  finished state, `prefers-reduced-motion` is respected, and the page works without WebGL.
+- **Tokens**: five greys in `globals.css`; add `.paper` to a section to flip it to black on white.
 
 ---
 
@@ -67,8 +76,10 @@ stadiumpulse/
 │   ├── ops/page.js             # Volunteer/staff protocol lookup + AI assistant
 │   ├── api/assistant/route.js # Single Gemini-backed API route, mode-routed personas
 │   ├── layout.js / globals.css
-├── components/                # Sidebar, TickerBar, StatCard, Panel, AssistantChat, MobileNav
-├── lib/gemini.js               # Gemini client wrapper
+├── components/                # Nav, TickerBar, Stadium, GateExplorer, PageHead, StatCard, Panel, AssistantChat
+├── lib/gemini.js               # Gemini client + Groq fallback
+├── lib/stadium.js              # Three.js stadium scene
+├── public/night.hdr            # Greyscale HDRI
 ├── lib/mockData.js             # Simulated live gate/shuttle/sustainability/protocol data
 ├── .env.example                # Copy to .env.local and add your GEMINI_API_KEY
 └── package.json
@@ -117,6 +128,9 @@ project already has one.)
 3. Framework preset auto-detects **Next.js** — leave build settings default
 4. Under **Environment Variables**, add:
    - `GEMINI_API_KEY` = *your key from AI Studio*
+   - `GROQ_API_KEY` = *your Groq key* (optional backup)
+
+   Keys are read on the server only. Never commit them or prefix them with `NEXT_PUBLIC_`.
 5. Click **Deploy**. You'll get a live URL like `stadiumpulse-yourname.vercel.app` in under a minute.
 
 That URL is what you submit — it's a real, working, publicly accessible deployment, not just a repo.
