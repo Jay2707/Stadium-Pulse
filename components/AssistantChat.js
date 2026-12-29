@@ -1,7 +1,18 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
 
-// Models answer with **bold** now and then; everything else is shown as plain text.
+// Prompts ask for plain text, but models still slip into markdown: turn it into lines this chat can show.
+const plain = (text) =>
+  text
+    .replace(/^[ \t:|-]*-{3,}[ \t:|-]*$\n?/gm, "") // table rules, ---
+    .replace(/^[ \t]*\|(.+)\|[ \t]*$/gm, (_, row) => `- ${row.split("|").map((c) => c.trim()).filter(Boolean).join(", ")}`)
+    .replace(/^#{1,6}[ \t]+/gm, "")
+    .replace(/^([ \t]*)\*[ \t]+/gm, "$1- ")
+    .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+// **bold** is the one mark that is rendered.
 const withBold = (text) => text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 export default function AssistantChat({ mode, placeholder, starter, quickPrompts = [] }) {
@@ -39,7 +50,7 @@ export default function AssistantChat({ mode, placeholder, starter, quickPrompts
           ...cur,
           {
             role: "assistant",
-            text: data.reply || "I couldn't reach the AI service just now — please try again.",
+            text: plain(data.reply || "I couldn't reach the AI service just now — please try again."),
           },
         ]);
       } catch {

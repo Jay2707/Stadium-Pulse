@@ -21,6 +21,11 @@ test("every mode forbids inventing stadium details and keeps the question last",
   });
 });
 
+test("only staff modes hear about the control-room radio channel", () => {
+  const heard = [...VALID_MODES].filter((mode) => /Channel 2/.test(prompt(mode)));
+  expect(heard.sort()).toEqual(["crowd", "ops"]);
+});
+
 test("offline answers only name gates that exist", () => {
   const known = [...gates.map((g) => g.id), "C1"]; // C1: step-free entrance, not density-monitored
   Object.values(FALLBACKS).forEach((text) => (text.match(/\b[A-D]\d\b/g) || []).forEach((id) => expect(known).toContain(id)));

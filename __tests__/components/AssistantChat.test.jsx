@@ -46,6 +46,17 @@ describe("AssistantChat", () => {
     );
   });
 
+  test("turns a markdown reply into readable lines", async () => {
+    const reply = "## Plan\n\n| Line | ETA |\n|------|:---:|\n| **Line 1** | 6 min |\n\n---\n\n* Ride-share: *Lot D*\n- 2 * 3 - 1";
+    global.fetch.mockResolvedValueOnce({ json: () => Promise.resolve({ reply }) });
+    render(<AssistantChat mode="transport" placeholder="Ask..." starter="Hi." quickPrompts={["Go"]} />);
+    fireEvent.click(screen.getByRole("button", { name: /ask: go/i }));
+
+    const bold = await screen.findByText("Line 1");
+    expect(bold.tagName).toBe("STRONG");
+    expect(bold.parentElement.textContent).toBe("Assistant said: Plan\n\n- Line, ETA\n- Line 1, 6 min\n\n- Ride-share: Lot D\n- 2 * 3 - 1");
+  });
+
   test("does not send an empty message", () => {
     render(<AssistantChat mode="navigate" placeholder="Ask..." starter="Hi there." />);
     fireEvent.click(screen.getByRole("button", { name: /send message/i }));
