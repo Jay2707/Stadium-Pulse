@@ -1,55 +1,20 @@
-import Panel from "@/components/Panel";
 import AssistantChat from "@/components/AssistantChat";
-import { gates } from "@/lib/mockData";
-
-function loadTone(capacity) {
-  if (capacity >= 85) return { label: "Critical", cls: "text-alert", bar: "bg-alert" };
-  if (capacity >= 70) return { label: "Elevated", cls: "text-amber", bar: "bg-amber" };
-  return { label: "Normal", cls: "text-turf", bar: "bg-turf" };
-}
+import GateExplorer from "@/components/GateExplorer";
+import PageHead from "@/components/PageHead";
+import Panel from "@/components/Panel";
 
 export default function CrowdPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-amber">CRW</span>
-        <h1 className="font-display text-2xl md:text-3xl text-floodlight mt-1">Crowd Management</h1>
-        <p className="text-mist text-sm mt-2 max-w-2xl">
-          Live gate density feeds directly into the GenAI advisor below, so control-room staff get
-          decisions, not just dashboards.
-        </p>
-      </div>
+    <>
+      <PageHead title="Crowd Management">
+        Live gate density feeds directly into the GenAI advisor below, so control-room staff get
+        decisions, not just dashboards.
+      </PageHead>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Panel eyebrow="Live Feed" title="Gate density">
-          <div className="space-y-4">
-            {gates.map((g) => {
-              const t = loadTone(g.capacity);
-              return (
-                <div key={g.id}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-floodlight font-medium">
-                      Gate {g.id} <span className="text-mist font-normal">· {g.zone}</span>
-                    </span>
-                    <span className={`font-mono ${t.cls}`}>{g.capacity}% · {t.label}</span>
-                  </div>
-                  <div
-                    className="h-2 w-full bg-pitch rounded-full overflow-hidden border border-steelLine"
-                    role="progressbar"
-                    aria-valuenow={g.capacity}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`Gate ${g.id} capacity`}
-                  >
-                    <div className={`h-full ${t.bar}`} style={{ width: `${g.capacity}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Panel>
+      <GateExplorer />
 
-        <Panel eyebrow="AI Advisor" title="Ask for a recommendation" className="h-fit">
+      <div className="paper gutter grid grid-cols-1 py-16 md:py-28 lg:grid-cols-12">
+        <Panel eyebrow="AI Advisor" title="Ask for a recommendation" className="lg:col-span-8 lg:col-start-3">
           <AssistantChat
             mode="crowd"
             placeholder="e.g. Gate B2 is at 91% — what should we do?"
@@ -62,6 +27,6 @@ export default function CrowdPage() {
           />
         </Panel>
       </div>
-    </div>
+    </>
   );
 }

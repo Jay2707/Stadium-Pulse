@@ -1,5 +1,6 @@
-import Panel from "@/components/Panel";
 import AssistantChat from "@/components/AssistantChat";
+import PageHead from "@/components/PageHead";
+import Panel from "@/components/Panel";
 
 const services = [
   { title: "Accessible Entrances", detail: "Gates A2, C1, D3 have step-free access with dedicated lifts." },
@@ -10,28 +11,13 @@ const services = [
 
 export default function AccessibilityPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <span className="text-[11px] font-mono uppercase tracking-widest text-amber">ACC</span>
-        <h1 className="font-display text-2xl md:text-3xl text-floodlight mt-1">Accessibility Concierge</h1>
-        <p className="text-mist text-sm mt-2 max-w-2xl">
-          Clear information plus a conversational assistant for anything that doesn&apos;t fit a static FAQ.
-        </p>
-      </div>
+    <>
+      <PageHead title="Accessibility Concierge">
+        Clear information plus a conversational assistant for anything that doesn&apos;t fit a static FAQ.
+      </PageHead>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Panel eyebrow="Reference" title="Accessibility services">
-          <div className="space-y-4">
-            {services.map((s) => (
-              <div key={s.title} className="border-b border-steelLine last:border-0 pb-3 last:pb-0">
-                <h3 className="text-sm font-medium text-floodlight">{s.title}</h3>
-                <p className="text-xs text-mist mt-1">{s.detail}</p>
-              </div>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel eyebrow="AI Concierge" title="Ask for help" className="h-fit">
+      <div className="paper gutter grid grid-cols-1 gap-16 py-16 md:py-24 lg:grid-cols-12">
+        <Panel eyebrow="AI Concierge" title="Ask for help" className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <AssistantChat
             mode="accessibility"
             placeholder="e.g. I need a wheelchair route to Section 114"
@@ -43,7 +29,16 @@ export default function AccessibilityPage() {
             ]}
           />
         </Panel>
+
+        <Panel eyebrow="Reference" title="Accessibility services" className="lg:col-span-6 lg:col-start-7">
+          {services.map((s) => (
+            <div key={s.title} className="rise border-t border-line py-8 first-of-type:border-0 md:py-12">
+              <h3 className="sign text-2xl">{s.title}</h3>
+              <p className="mt-3 max-w-[44ch] text-lg text-muted">{s.detail}</p>
+            </div>
+          ))}
+        </Panel>
       </div>
-    </div>
+    </>
   );
 }

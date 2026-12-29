@@ -1,7 +1,9 @@
+import { Archivo } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
+import Nav from "@/components/Nav";
 import TickerBar from "@/components/TickerBar";
-import MobileNav from "@/components/MobileNav";
+
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata = {
   title: "StadiumPulse — AI Stadium Operations Command Center",
@@ -9,33 +11,27 @@ export const metadata = {
     "GenAI-powered navigation, crowd management, accessibility, transport, sustainability and operational intelligence for World Cup 2026 stadiums.",
 };
 
+export const viewport = { themeColor: "#0b0b0b" };
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font -- this rule targets pages/_document.js; not applicable in the App Router, where root layout is the correct place for shared fonts */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-pitch bg-floodgrid min-h-screen">
+    <html lang="en" className={archivo.variable}>
+      <body className="min-h-screen font-sans text-base antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-amber focus:text-pitch focus:px-4 focus:py-2 focus:rounded-md focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-fg focus:px-4 focus:py-2 focus:font-medium focus:text-bg"
         >
           Skip to main content
         </a>
         <TickerBar />
-        <MobileNav />
-        <div className="flex">
-          <Sidebar />
-          <main id="main-content" className="flex-1 min-h-[calc(100vh-40px)] px-5 md:px-10 py-8">
-            {children}
-          </main>
-        </div>
+        <Nav />
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <footer className="gutter flex flex-wrap justify-between gap-x-12 gap-y-2 border-t border-line py-8 text-sm text-muted">
+          <p>Built for the Google × Hack2Skill GenAI Challenge, FIFA World Cup 2026 track.</p>
+          <p>Powered by Gemini, with Groq as backup.</p>
+        </footer>
       </body>
     </html>
   );
