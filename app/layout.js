@@ -11,7 +11,7 @@ export const metadata = {
     "GenAI-powered navigation, crowd management, accessibility, transport, sustainability and operational intelligence for World Cup 2026 stadiums.",
 };
 
-export const viewport = { themeColor: "#0b0b0b" };
+export const viewport = { themeColor: "#0a0f0c" };
 
 export default function RootLayout({ children }) {
   return (
