@@ -1,0 +1,28 @@
+name: Tend the farm
+on:
+  schedule:
+    - cron: '17 20 * * *'
+  push:
+    paths: [art/farm.py, .github/workflows/farm.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  farm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw the past year
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOGIN: ${{ github.repository_owner }}
+        run: |
+          gh api graphql -f login="$LOGIN" -f query='query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
+            totalContributions weeks { contributionDays { weekday contributionLevel } } } } } }' | python3 art/farm.py
+      - name: Save it if it changed
+        run: |
+          git add art/farm.svg
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Tend the farm'
+          git push
