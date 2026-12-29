@@ -18,7 +18,7 @@ export default function SustainabilityPage() {
           {/* 100 bins, one per percent */}
           <div aria-hidden="true" className="mt-8 grid max-w-3xl grid-cols-[repeat(20,1fr)] gap-1 md:gap-1.5">
             {Array.from({ length: 100 }, (_, i) => (
-              <span key={i} className={`aspect-square border ${i < s.wasteDiverted ? "border-fg bg-fg" : "border-line"}`} />
+              <span key={i} className={`aspect-square border ${i < s.wasteDiverted ? "border-normal bg-normal" : "border-line"}`} />
             ))}
           </div>
         </div>

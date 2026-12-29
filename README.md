@@ -29,7 +29,8 @@ six different domain experts depending on who's asking and what they need.
 | **Ops Intelligence** | Volunteers / venue staff | Instant protocol lookup (medical, lost child, weather hold, security) and "what do I do if…" answers |
 
 A single API route (`app/api/assistant/route.js`) routes every module's request to Gemini with a
-mode-specific system prompt — this is the core "one AI layer, many roles" architecture judges can
+mode-specific system prompt plus the stadium data that module shows on screen, with an instruction not to
+invent anything beyond it — this is the core "one AI layer, many roles" architecture judges can
 point to as the technical thesis of the project.
 
 **Graceful degradation:** if no Gemini API key is configured, every module still returns a realistic,
@@ -41,24 +42,28 @@ even before you've added your key.
 ## Tech stack
 
 - **Next.js 14** (App Router) — React framework, deployed serverlessly
-- **Tailwind CSS** — utility-first styling, greyscale design tokens (see `tailwind.config.js` and `app/globals.css`)
+- **Tailwind CSS** — utility-first styling, design tokens (see `tailwind.config.js` and `app/globals.css`)
 - **Three.js** — procedural 3D stadium, loaded only on the pages that show it
 - **Google Gemini API** (`gemini-2.0-flash`) via `@google/generative-ai` — the GenAI layer, with **Groq** as automatic backup
 - No database needed — live-style data is simulated in `lib/mockData.js` (swap for real feeds later)
 
 ### Design system
-Strictly greyscale, and built around one idea: **the stadium is the chart**.
+Dark, quiet neutrals, built around one idea: **the stadium is the chart**.
 
 - **3D stadium** (`lib/stadium.js`): generated in code with Three.js, no model file. Every seat belongs to its
   nearest gate and is lit at that gate's load, beacon height is gate load, and shuttles start from their ETA.
   On the Overview page, scrolling flies the camera through it; on Crowd Management you select a gate to find it.
 - **HDRI lighting**: `public/night.hdr` is [Moonless Golf](https://polyhaven.com/a/moonless_golf) from Poly Haven
   (CC0), downsampled and converted to greyscale.
-- **Type**: Archivo variable, one family. Letter *width* does the work that colour usually does, so the busier the
-  gate, the tighter its name is squeezed. Fluid type scale in `app/globals.css`.
+- **Colour carries status**: green is normal, amber elevated, coral critical. `loadStatus()` in `lib/mockData.js` sets
+  the bands for the page, the 3D seats and beacons, and the AI prompts alike.
+- **Glass**: `.glass` is used only over something that moves (3D scene, page under the nav). It darkens its backdrop
+  to keep text readable, and turns solid for `prefers-reduced-transparency`.
+- **Type**: Archivo variable, one family. Letter *width* carries meaning too: the busier
+  the gate, the tighter its name is squeezed. Fluid type scale in `app/globals.css`.
 - **Motion**: native CSS scroll-driven animations, with no animation library. Browsers without support show the
   finished state, `prefers-reduced-motion` is respected, and the page works without WebGL.
-- **Tokens**: five greys in `globals.css`; add `.paper` to a section to flip it to black on white.
+- **Tokens**: neutrals and status colours live in `globals.css`; add `.paper` to a section to flip it to a light ground.
 
 ---
 

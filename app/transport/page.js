@@ -1,7 +1,7 @@
 import AssistantChat from "@/components/AssistantChat";
 import PageHead from "@/components/PageHead";
 import Panel from "@/components/Panel";
-import { shuttleLines } from "@/lib/mockData";
+import { loadStatus, shuttleLines } from "@/lib/mockData";
 
 const HORIZON = 15; // minutes shown on the arrivals axis
 
@@ -20,10 +20,10 @@ export default function TransportPage() {
         {shuttleLines.map((s) => {
           const [line, destination] = s.line.split(" — ");
           return (
-            <div key={s.line} className="gutter grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-4 border-t border-line py-6 md:grid-cols-12">
+            <div key={s.line} data-status={loadStatus(s.load)} className="gutter grid grid-cols-[1fr_auto] items-center gap-x-8 gap-y-4 border-t border-line py-6 md:grid-cols-12">
               <div className="md:col-span-4">
                 <h3 className="sign text-2xl">{destination}</h3>
-                <p className="mt-2 text-muted">{line}, load {s.load}%</p>
+                <p className="mt-2 text-muted">{line}, <span className="status">load {s.load}%</span></p>
               </div>
               {/* The vehicle sits as far from the stop as it is in minutes; its fill is its load. */}
               <div aria-hidden="true" className="relative h-8 max-md:order-last max-md:col-span-2 md:col-span-6">
@@ -31,7 +31,7 @@ export default function TransportPage() {
                 <span className="absolute inset-y-0 right-0 w-px bg-fg" />
                 <span className="fill absolute top-1/2 h-px bg-fg" style={{ right: 0, width: `${(s.eta / HORIZON) * 100}%` }} />
                 <span className="absolute top-1/2 h-6 w-16 -translate-y-1/2 border border-fg bg-bg" style={{ right: `calc(${(s.eta / HORIZON) * 100}% - 4rem * ${s.eta / HORIZON})` }}>
-                  <span className="block h-full bg-fg" style={{ width: `${s.load}%` }} />
+                  <span className="status-fill block h-full" style={{ width: `${s.load}%` }} />
                 </span>
               </div>
               <div className="text-right md:col-span-2">
